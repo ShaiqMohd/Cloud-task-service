@@ -1,51 +1,71 @@
 package handlers
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"cloud-task-service/models"
 	"cloud-task-service/storage"
 )
 
-//CRUD Logic
-
 func TaskHandler(w http.ResponseWriter, r *http.Request) {
 
-	if r.Method == http.MethodPost {
+	// Get the authenticated user's ID from JWT middleware.
+	userID, ok := getUserID(r)
+	if !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	switch r.Method {
+
+	case http.MethodPost:
+
 		var task models.Task
 
-		err := json.NewDecoder(r.Body).Decode(&task)
-		if err != nil {
+		if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
 			http.Error(w, "Invalid JSON", http.StatusBadRequest)
 			return
 		}
 
-		task, err = storage.CreateTask(task.Title, task.Done)
+		task.Title = strings.TrimSpace(task.Title)
+		if task.Title == "" {
+			http.Error(w, "Task title is required", http.StatusBadRequest)
+			return
+		}
+
+		createdTask, err := storage.CreateTask(task.Title, task.Done, userID)
 		if err != nil {
 			http.Error(w, "DB error", http.StatusInternalServerError)
 			return
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(task)
-		return
-	}
+		w.WriteHeader(http.StatusCreated)
+		json.NewEncoder(w).Encode(createdTask)
 
-	if r.Method == http.MethodGet {
+	case http.MethodGet:
+
 		idStr := r.URL.Query().Get("id")
 
 		if idStr != "" {
 			id, err := strconv.Atoi(idStr)
-			if err != nil {
+			if err != nil || id <= 0 {
 				http.Error(w, "Invalid ID", http.StatusBadRequest)
 				return
 			}
 
-			task, err := storage.GetTaskByID(id)
-			if err != nil {
+			task, err := storage.GetTaskByID(id, userID)
+			if errors.Is(err, sql.ErrNoRows) {
 				http.Error(w, "Task not found", http.StatusNotFound)
+				return
+			}
+			if err != nil {
+				http.Error(w, "DB error", http.StatusInternalServerError)
 				return
 			}
 
@@ -53,78 +73,72 @@ func TaskHandler(w http.ResponseWriter, r *http.Request) {
 			json.NewEncoder(w).Encode(task)
 			return
 		}
-		// Get all tasks
-		tasks, err := storage.GetAllTasks()
+
+		tasks, err := storage.GetAllTasks(userID)
 		if err != nil {
 			http.Error(w, "DB error", http.StatusInternalServerError)
 			return
 		}
+
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(tasks)
-		return
-	}
 
-	if r.Method == http.MethodDelete {
-		idstr := r.URL.Query().Get("id")
+	case http.MethodPut:
 
-		if idstr == "" {
-			http.Error(w, "Task ID required", http.StatusBadRequest)
+		id, err := strconv.Atoi(r.URL.Query().Get("id"))
+		if err != nil || id <= 0 {
+			http.Error(w, "Valid task ID required", http.StatusBadRequest)
 			return
 		}
 
-		id, err := strconv.Atoi(idstr)
-		if err != nil {
-			http.Error(w, "Invalid ID", http.StatusBadRequest)
-			return
-		}
-
-		err = storage.DeleteTask(id)
-		if err != nil {
-			http.Error(w, "DB error", http.StatusInternalServerError)
-			return
-		}
-
-		w.Write([]byte("Task deleted"))
-		return
-	}
-
-	if r.Method == http.MethodPut {
-		idstr := r.URL.Query().Get("id")
-
-		if idstr == "" {
-			http.Error(w, "Task ID required", http.StatusBadRequest)
-			return
-		}
-
-		id, err := strconv.Atoi(idstr)
-		if err != nil {
-			http.Error(w, "Invalid ID", http.StatusBadRequest)
-			return
-		}
-
-		var updatedTask models.Task
-		err = json.NewDecoder(r.Body).Decode(&updatedTask)
-		if err != nil {
+		var task models.Task
+		if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
 			http.Error(w, "Invalid JSON", http.StatusBadRequest)
 			return
 		}
 
-		err = storage.UpdateTask(
-			id,
-			updatedTask.Title,
-			updatedTask.Done,
-		)
+		task.Title = strings.TrimSpace(task.Title)
+		if task.Title == "" {
+			http.Error(w, "Task title is required", http.StatusBadRequest)
+			return
+		}
 
+		err = storage.UpdateTask(id, task.Title, task.Done, userID)
+
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "Task not found", http.StatusNotFound)
+			return
+		}
 		if err != nil {
 			http.Error(w, "DB error", http.StatusInternalServerError)
 			return
 		}
 
 		w.Write([]byte("Task updated"))
-		return
+
+	case http.MethodDelete:
+
+		id, err := strconv.Atoi(r.URL.Query().Get("id"))
+		if err != nil || id <= 0 {
+			http.Error(w, "Valid task ID required", http.StatusBadRequest)
+			return
+		}
+
+		err = storage.DeleteTask(id, userID)
+
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "Task not found", http.StatusNotFound)
+			return
+		}
+		if err != nil {
+			http.Error(w, "DB error", http.StatusInternalServerError)
+			return
+		}
+
+		w.Write([]byte("Task deleted"))
+
+	default:
+		w.Header().Set("Allow", "GET, POST, PUT, DELETE")
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 	}
-
-	w.WriteHeader(http.StatusMethodNotAllowed)
-	w.Write([]byte("Method Not Allowed"))
-
 }

@@ -1,0 +1,90 @@
+<link rel=""stylesheet" href=""/css/style.css">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Task Service | Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-body">
+
+    <header class="dashboard-header">
+        <div class="dashboard-brand">
+            <h2>Cloud Task Service</h2>
+            <span>Task Management</span>
+        </div>
+
+        <button id="logoutButton" class="logout-button">
+            Logout
+        </button>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <div>
+                <h1 id="welcomeMessage">Welcome back!</h1>
+                <p>Organize your work and stay productive.</p>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-avatar" id="profileAvatar">U</div>
+                <div>
+                    <strong id="profileName">Loading...</strong>
+                    <p id="profileEmail">Loading profile...</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats-container">
+            <div class="stat-card">
+                <span>Total Tasks</span>
+                <h2 id="totalTasks">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Completed</span>
+                <h2 id="completedTasks">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Pending</span>
+                <h2 id="pendingTasks">0</h2>
+            </div>
+        </section>
+
+        <section class="task-section">
+
+            <div class="task-section-header">
+                <h2>Your Tasks</h2>
+                <span id="taskCount">0 tasks</span>
+            </div>
+
+            <form id="taskForm" class="task-form">
+                <input
+                    type="text"
+                    id="taskTitle"
+                    placeholder="What needs to be done?"
+                    maxlength="200"
+                    required
+                >
+
+                <button type="submit" id="addTaskButton">
+                    + Add Task
+                </button>
+            </form>
+
+            <p id="taskMessage" class="message"></p>
+
+            <div id="taskList" class="task-list">
+                <p class="empty-state">Loading your tasks...</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="js/tasks.js"></script>
+</body>
+</html>

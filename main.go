@@ -1,6 +1,7 @@
 package main
 
 import (
+	"log"
 	"net/http"
 
 	"cloud-task-service/handlers"
@@ -10,13 +11,29 @@ import (
 func main() {
 	storage.InitDB()
 
+	// Health check.
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("OK"))
 	})
 
-	//CRUD Logic
+	// Authentication routes.
+	http.HandleFunc("/api/auth/register", handlers.RegisterHandler)
+	http.HandleFunc("/api/auth/login", handlers.LoginHandler)
 
-	http.HandleFunc("/tasks", handlers.TaskHandler)
+	http.HandleFunc(
+		"/api/auth/me",
+		handlers.AuthMiddleware(handlers.MeHandler),
+	)
 
-	http.ListenAndServe(":8080", nil)
+	// Protected task routes.
+	http.HandleFunc("/tasks", handlers.AuthMiddleware(handlers.TaskHandler))
+
+	// Serve frontend files.
+	http.Handle("/", http.FileServer(http.Dir("./web")))
+
+	log.Println("Server running on http://localhost:8082")
+
+	if err := http.ListenAndServe(":8082", nil); err != nil {
+		log.Fatal(err)
+	}
 }
