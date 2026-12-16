@@ -1,89 +1,127 @@
-<link rel=""stylesheet" href=""/css/style.css">
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7ff">
     <title>Cloud Task Service | Dashboard</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="dashboard-body">
-
     <header class="dashboard-header">
-        <div class="dashboard-brand">
-            <h2>Cloud Task Service</h2>
-            <span>Task Management</span>
+        <a class="dashboard-brand" href="dashboard.html">
+            <span class="brand-mark">C</span>
+            <span><strong>Cloud Task</strong><small>PERSONAL WORKSPACE</small></span>
+        </a>
+        <div class="header-actions">
+            <div class="header-user">
+                <span class="online-dot"></span>
+                <span>Workspace active</span>
+            </div>
+            <button id="logoutButton" class="logout-button" type="button">Log out <span aria-hidden="true">↗</span></button>
         </div>
-
-        <button id="logoutButton" class="logout-button">
-            Logout
-        </button>
     </header>
 
     <main class="dashboard-container">
-
         <section class="welcome-section">
             <div>
+                <p class="eyebrow">YOUR OVERVIEW</p>
                 <h1 id="welcomeMessage">Welcome back!</h1>
-                <p>Organize your work and stay productive.</p>
+                <p class="welcome-subtitle">A little progress each day adds up. What would you like to get done?</p>
             </div>
-
             <div class="profile-card">
                 <div class="profile-avatar" id="profileAvatar">U</div>
-                <div>
+                <div class="profile-details">
                     <strong id="profileName">Loading...</strong>
-                    <p id="profileEmail">Loading profile...</p>
+                    <span id="profileEmail">Loading profile...</span>
                 </div>
             </div>
         </section>
 
-        <section class="stats-container">
-            <div class="stat-card">
-                <span>Total Tasks</span>
+        <section class="stats-container" aria-label="Task statistics">
+            <article class="stat-card stat-total">
+                <div class="stat-topline"><span class="stat-icon">▤</span><span class="stat-label">TOTAL TASKS</span></div>
                 <h2 id="totalTasks">0</h2>
-            </div>
-
-            <div class="stat-card">
-                <span>Completed</span>
+                <p>All tasks in your workspace</p>
+            </article>
+            <article class="stat-card stat-completed">
+                <div class="stat-topline"><span class="stat-icon">✓</span><span class="stat-label">COMPLETED</span></div>
                 <h2 id="completedTasks">0</h2>
-            </div>
-
-            <div class="stat-card">
-                <span>Pending</span>
+                <p>Tasks you've finished</p>
+            </article>
+            <article class="stat-card stat-pending">
+                <div class="stat-topline"><span class="stat-icon">◷</span><span class="stat-label">PENDING</span></div>
                 <h2 id="pendingTasks">0</h2>
-            </div>
+                <p>Still waiting for your focus</p>
+            </article>
         </section>
 
         <section class="task-section">
-
             <div class="task-section-header">
-                <h2>Your Tasks</h2>
-                <span id="taskCount">0 tasks</span>
+                <div>
+                    <p class="eyebrow">STAY ON TRACK</p>
+                    <h2>Your tasks <span id="taskCount" class="task-count">0 tasks</span></h2>
+                </div>
+                <span class="section-note">Keep it moving, one task at a time.</span>
             </div>
 
             <form id="taskForm" class="task-form">
-                <input
-                    type="text"
-                    id="taskTitle"
-                    placeholder="What needs to be done?"
-                    maxlength="200"
-                    required
-                >
-
-                <button type="submit" id="addTaskButton">
-                    + Add Task
-                </button>
+                <label class="sr-only" for="taskTitle">New task title</label>
+                <span class="input-plus" aria-hidden="true">＋</span>
+                <input type="text" id="taskTitle" placeholder="Add a task you want to complete..." maxlength="200" required>
+                <button type="submit" id="addTaskButton" class="primary-button">Add task <span aria-hidden="true">→</span></button>
             </form>
 
-            <p id="taskMessage" class="message"></p>
-
-            <div id="taskList" class="task-list">
-                <p class="empty-state">Loading your tasks...</p>
+            <div class="task-toolbar">
+                <div class="filter-group" role="group" aria-label="Filter tasks">
+                    <button type="button" class="filter-button active" data-filter="all" aria-pressed="true">All tasks</button>
+                    <button type="button" class="filter-button" data-filter="pending" aria-pressed="false">Pending</button>
+                    <button type="button" class="filter-button" data-filter="completed" aria-pressed="false">Completed</button>
+                </div>
+                <span class="list-caption">Select a task to update its status</span>
             </div>
 
+            <div id="taskList" class="task-list" aria-live="polite">
+                <div class="loading-state"><span class="spinner"></span><span>Loading your tasks...</span></div>
+            </div>
         </section>
 
+        <footer class="dashboard-footer">
+            <span>Cloud Task Service</span>
+            <span>Organize your work. Focus on progress.</span>
+        </footer>
     </main>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <div id="editModal" class="modal-backdrop" hidden>
+        <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+            <p class="eyebrow">TASK DETAILS</p>
+            <h2 id="editModalTitle">Edit task</h2>
+            <p class="modal-description">Make a change to the task title below.</p>
+            <form id="editTaskForm">
+                <label for="editTaskTitle">Task title</label>
+                <input type="text" id="editTaskTitle" maxlength="200" required>
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button" data-close-modal>Cancel</button>
+                    <button type="submit" id="saveTaskButton" class="primary-button">Save changes</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <div id="deleteModal" class="modal-backdrop" hidden>
+        <section class="modal-card modal-card-small" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+            <div class="modal-warning-icon">!</div>
+            <h2 id="deleteModalTitle">Delete this task?</h2>
+            <p class="modal-description">This action cannot be undone. The task will be permanently removed from your list.</p>
+            <div class="modal-actions">
+                <button type="button" class="secondary-button" data-close-modal>Keep task</button>
+                <button type="button" id="confirmDeleteButton" class="danger-button">Delete task</button>
+            </div>
+        </section>
+    </div>
 
     <script src="js/tasks.js"></script>
 </body>

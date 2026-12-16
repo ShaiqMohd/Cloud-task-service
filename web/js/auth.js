@@ -1,12 +1,32 @@
+const API_BASE = ""; // Same-origin Go API.
 
-const API_BASE = ""; // Same-origin Go API
-
-// Display messages to the user
 function showMessage(message, isError = false) {
     const messageElement = document.getElementById("message");
+    if (!messageElement) return;
 
     messageElement.textContent = message;
-    messageElement.style.color = isError ? "#dc2626" : "#16a34a";
+    messageElement.classList.toggle("error", isError);
+    messageElement.classList.toggle("success", !isError);
+}
+
+async function readResponse(response) {
+    const text = await response.text();
+    let data = null;
+
+    try {
+        data = text ? JSON.parse(text) : null;
+    } catch {
+        data = text;
+    }
+
+    if (!response.ok) {
+        const message = typeof data === "string"
+            ? data
+            : data?.error || "The request could not be completed.";
+        throw new Error(message);
+    }
+
+    return data;
 }
 
 // Handle registration
@@ -22,8 +42,18 @@ if (registerForm) {
 
         const button = document.getElementById("registerButton");
 
+        if (!name) {
+            showMessage("Please enter your name.", true);
+            return;
+        }
+
+        if (password.length < 8) {
+            showMessage("Password must contain at least 8 characters.", true);
+            return;
+        }
+
         button.disabled = true;
-        button.textContent = "Registering...";
+        button.textContent = "Creating account...";
 
         try {
             const response = await fetch(`${API_BASE}/api/auth/register`, {
@@ -34,23 +64,22 @@ if (registerForm) {
                 body: JSON.stringify({ name, email, password })
             });
 
-            const data = await response.json();
+            await readResponse(response);
 
-            if (!response.ok) {
-                throw new Error(data.error || "Registration failed");
-            }
+            showMessage("Account created successfully. Redirecting to sign in...");
 
-            showMessage("Registration successful! Redirecting to login...");
-
-            setTimeout(() => {
+            window.setTimeout(() => {
                 window.location.href = "login.html";
-            }, 1200);
+            }, 1000);
 
         } catch (error) {
-            showMessage(error.message, true);
+            showMessage(
+                error.message || "Registration failed. Please try again.",
+                true
+            );
         } finally {
             button.disabled = false;
-            button.textContent = "Register";
+            button.textContent = "Create account";
         }
     });
 }
@@ -68,7 +97,7 @@ if (loginForm) {
         const button = document.getElementById("loginButton");
 
         button.disabled = true;
-        button.textContent = "Logging in...";
+        button.textContent = "Signing in...";
 
         try {
             const response = await fetch(`${API_BASE}/api/auth/login`, {
@@ -79,22 +108,27 @@ if (loginForm) {
                 body: JSON.stringify({ email, password })
             });
 
-            const data = await response.json();
+            const data = await readResponse(response);
 
-            if (!response.ok) {
-                throw new Error(data.error || "Login failed");
+            if (!data?.token) {
+                throw new Error(
+                    "The server did not return an authentication token."
+                );
             }
 
-            // Temporary storage for our JWT implementation.
+            // Store JWT token for authenticated requests.
             sessionStorage.setItem("token", data.token);
 
             window.location.href = "dashboard.html";
 
         } catch (error) {
-            showMessage(error.message, true);
+            showMessage(
+                error.message || "Login failed. Please try again.",
+                true
+            );
         } finally {
             button.disabled = false;
-            button.textContent = "Login";
+            button.textContent = "Sign in";
         }
     });
 }

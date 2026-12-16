@@ -1,42 +1,55 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7ff">
     <title>Cloud Task Service | Login</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-    <div class="auth-container">
-        <div class="auth-card">
-            <h1>Cloud Task Service</h1>
-            <p class="subtitle">Sign in to manage your tasks</p>
+<body class="auth-page">
+    <main class="auth-shell">
+        <section class="auth-card">
+            <a class="brand-lockup" href="login.html" aria-label="Cloud Task Service home">
+                <span class="brand-mark">C</span>
+                <span>Cloud Task <strong>Service</strong></span>
+            </a>
+            <div class="auth-heading">
+                <p class="eyebrow">WELCOME BACK</p>
+                <h1>Sign in to your workspace</h1>
+                <p class="subtitle">Pick up where you left off and keep your tasks moving.</p>
+            </div>
 
-            <form id="loginForm">
+            <form id="loginForm" class="auth-form">
                 <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email"
-                           placeholder="Enter your email" required>
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
                 </div>
-
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input type="password" id="password"
-                           placeholder="Enter your password" required>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
                 </div>
-
-                <button type="submit" id="loginButton">Login</button>
-                <p id="message" class="message"></p>
+                <button type="submit" id="loginButton" class="primary-button">Sign in</button>
+                <p id="message" class="form-message" role="status" aria-live="polite"></p>
             </form>
 
-            <p class="auth-link">
-                Don't have an account?
-                <a href="register.html">Register here</a>
-            </p>
-        </div>
-    </div>
-
+            <p class="auth-footer">New to Cloud Task Service? <a href="register.html">Create an account</a></p>
+        </section>
+        <aside class="auth-aside">
+            <div class="aside-orb orb-one"></div>
+            <div class="aside-orb orb-two"></div>
+            <div class="aside-content">
+                <span class="aside-kicker">PLAN · FOCUS · COMPLETE</span>
+                <h2>Make room for work that matters.</h2>
+                <p>Keep your tasks organized, track your progress, and stay focused on what comes next.</p>
+                <div class="aside-checklist">
+                    <span><b>✓</b> One place for your tasks</span>
+                    <span><b>✓</b> Your own secure workspace</span>
+                    <span><b>✓</b> A clearer view of your progress</span>
+                </div>
+            </div>
+        </aside>
+    </main>
     <script src="js/auth.js"></script>
 </body>
 </html>

@@ -1,52 +1,60 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cloud Task Service | Register</title>
+    <meta name="theme-color" content="#f5f7ff">
+    <title>Cloud Task Service | Create Account</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-    <div class="auth-container">
-        <div class="auth-card">
-            <h1>Create Account</h1>
-            <p class="subtitle">Join Cloud Task Service</p>
+<body class="auth-page">
+    <main class="auth-shell">
+        <section class="auth-card">
+            <a class="brand-lockup" href="login.html" aria-label="Cloud Task Service home">
+                <span class="brand-mark">C</span>
+                <span>Cloud Task <strong>Service</strong></span>
+            </a>
+            <div class="auth-heading">
+                <p class="eyebrow">GET STARTED</p>
+                <h1>Create your account</h1>
+                <p class="subtitle">Set up your personal workspace and start organizing your tasks.</p>
+            </div>
 
-            <form id="registerForm">
+            <form id="registerForm" class="auth-form">
                 <div class="form-group">
-                    <label for="name">Full Name</label>
-                    <input type="text" id="name"
-                           placeholder="Enter your name" required>
+                    <label for="name">Full name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter your name" autocomplete="name" maxlength="100" required>
                 </div>
-
                 <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email"
-                           placeholder="Enter your email" required>
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
                 </div>
-
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input type="password" id="password"
-                           placeholder="Create a password"
-                           minlength="8" required>
+                    <input type="password" id="password" name="password" placeholder="At least 8 characters" minlength="8" autocomplete="new-password" required>
+                    <small class="field-hint">Use at least 8 characters.</small>
                 </div>
-
-                <button type="submit" id="registerButton">
-                    Register
-                </button>
-
-                <p id="message" class="message"></p>
+                <button type="submit" id="registerButton" class="primary-button">Create account</button>
+                <p id="message" class="form-message" role="status" aria-live="polite"></p>
             </form>
 
-            <p class="auth-link">
-                Already have an account?
-                <a href="login.html">Login here</a>
-            </p>
-        </div>
-    </div>
-
+            <p class="auth-footer">Already have an account? <a href="login.html">Sign in</a></p>
+        </section>
+        <aside class="auth-aside">
+            <div class="aside-orb orb-one"></div>
+            <div class="aside-orb orb-two"></div>
+            <div class="aside-content">
+                <span class="aside-kicker">YOUR WORK, IN ORDER</span>
+                <h2>Small steps add up to big progress.</h2>
+                <p>Create a simple routine for capturing tasks, tracking what is done, and seeing what still needs attention.</p>
+                <div class="aside-checklist">
+                    <span><b>✓</b> Create and manage tasks</span>
+                    <span><b>✓</b> Track completed work</span>
+                    <span><b>✓</b> Keep your account private</span>
+                </div>
+            </div>
+        </aside>
+    </main>
     <script src="js/auth.js"></script>
 </body>
 </html>
